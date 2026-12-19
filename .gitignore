@@ -5,6 +5,8 @@ logs/
 .venv/
 *.egg-info/
 package/
+build/
+dist/
 .pytest_cache/
 .ruff_cache/
 test.py
