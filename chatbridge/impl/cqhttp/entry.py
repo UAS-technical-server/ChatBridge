@@ -20,14 +20,14 @@ chatClient: Optional['CqHttpChatBridgeClient'] = None
 class CQBot(websocket.WebSocketApp):
 	def __init__(self, config: CqHttpConfig):
 		self.config = config
-		websocket.enableTrace(True)
 		url = 'ws://{}:{}/'.format(self.config.ws_address, self.config.ws_port)
-		if self.config.access_token is not None:
-			url += '?access_token={}'.format(self.config.access_token)
+		headers = []
+		if self.config.access_token:
+			headers.append('Authorization: Bearer {}'.format(self.config.access_token))
 		self.logger = ChatBridgeLogger('Bot', file_handler=chatClient.logger.file_handler)
 		self.logger.info('Connecting to {}'.format(url))
 		# noinspection PyTypeChecker
-		super().__init__(url, on_message=self.on_message, on_close=self.on_close)
+		super().__init__(url, header=headers, on_message=self.on_message, on_close=self.on_close)
 
 	def start(self):
 		self.run_forever()

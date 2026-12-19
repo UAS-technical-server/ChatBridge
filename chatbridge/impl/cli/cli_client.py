@@ -42,8 +42,7 @@ class CLIClient(ChatBridgeClient):
 def main():
 	config: ClientConfig = utils.load_config(ConfigFile, ClientConfig)
 	client = CLIClient.create(config)
-	print('AES Key = {}'.format(config.aes_key))
-	print('Client Info: name = {}, password = {}'.format(config.name, config.password))
+	print('Client Info: name = {}, password = <redacted>'.format(config.name))
 	print('Server address = {}'.format(client.get_server_address()))
 	client.start()
 	client.console_loop()

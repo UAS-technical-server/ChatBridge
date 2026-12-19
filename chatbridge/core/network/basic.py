@@ -41,15 +41,21 @@ class ChatBridgeBase:
 		self.logger.debug('Started thread {}: {}'.format(name, thread))
 		return thread
 
+	def is_thread_running(self) -> bool:
+		with self.__thread_run_lock:
+			return self.__thread_run is not None
+
 	def _get_main_loop_thread_name(cls):
 		return 'MainLoop'
 
 	def start(self):
 		def func():
-			self._main_loop()
-			self.logger.close_file()
-			with self.__thread_run_lock:
-				self.__thread_run = None
+			try:
+				self._main_loop()
+			finally:
+				with self.__thread_run_lock:
+					self.__thread_run = None
+				self.logger.close_file()
 
 		with self.__thread_run_lock:
 			if self.__thread_run is not None:

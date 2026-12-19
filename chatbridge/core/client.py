@@ -162,7 +162,7 @@ class ChatBridgeClient(ChatBridgeBase):
 	def start(self):
 		self.logger.debug('Starting client')
 		with self.__start_stop_lock:
-			if self.is_running():
+			if self.is_running() or self.is_thread_running():
 				self.logger.warning('Client is running, cannot start again')
 				return
 			self._set_status(ClientStatus.STARTING)
@@ -201,7 +201,6 @@ class ChatBridgeClient(ChatBridgeBase):
 		except Exception as e:
 			(self.logger.exception if self.logger.is_debug_enabled() else self.logger.error)('Failed to connect to {}: {}'.format(self.__server_address, e))
 			self.__disconnect()
-			self.__connection_done.set()
 		else:
 			self._on_started()
 			while self.is_online():
@@ -221,6 +220,7 @@ class ChatBridgeClient(ChatBridgeBase):
 			self._on_stopped()
 		finally:
 			self._set_status(ClientStatus.STOPPED)
+			self.__connection_done.set()
 
 	def _on_started(self):
 		self.__connection_done.set()
@@ -333,10 +333,10 @@ class ChatBridgeClient(ChatBridgeBase):
 		self.send_to(PacketType.command, target, CommandPayload.answer(asker_payload, result))
 
 	def send_custom(self, target: str, data: dict):
-		self.send_to(PacketType.chat, target, CustomPayload(data=data))
+		self.send_to(PacketType.custom, target, CustomPayload(data=data))
 
 	def broadcast_custom(self, data: dict):
-		self.send_to_all(PacketType.chat, CustomPayload(data=data))
+		self.send_to_all(PacketType.custom, CustomPayload(data=data))
 
 	# -------------------
 	#   Keep Alive Impl

@@ -201,7 +201,7 @@ class ChatBridgeServer(ChatBridgeBase):
 				self.logger.error('Failed reading client\'s login packet: {}'.format(e))
 				return
 			else:
-				self.log_packet(login_packet, to_client=False)
+				self.logger.debug('Received login request from {}'.format(login_packet.name))
 				client = self.clients.get(login_packet.name, None)
 				if client is not None:
 					if client.info.password == login_packet.password:
@@ -209,7 +209,7 @@ class ChatBridgeServer(ChatBridgeBase):
 						self.logger.info('Identification of {} confirmed: {}'.format(addr, client.info.name))
 						client.restart_connection(conn, addr)
 					else:
-						self.logger.warning('Wrong password during login for client {}: expected {} but received {}'.format(client.info.name, client.info.password, login_packet.password))
+						self.logger.warning('Wrong password during login for client {}'.format(client.info.name))
 				else:
 					self.logger.warning('Unknown client name during login: {}'.format(login_packet.name))
 			if not success:
