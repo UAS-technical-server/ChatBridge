@@ -3,7 +3,7 @@ services:
   server:
     container_name: chatbridge_server
     restart: unless-stopped
-    image: fallenbreath/chatbridge:latest
+    image: ${CHATBRIDGE_IMAGE:-ghcr.io/uas-technical-server/chatbridge:latest}
     command: server
     stdin_open: true
     tty: true
@@ -15,7 +15,7 @@ services:
   khl_bot:
     container_name: chatbridge_khl_bot
     restart: unless-stopped
-    image: fallenbreath/chatbridge:latest
+    image: ${CHATBRIDGE_IMAGE:-ghcr.io/uas-technical-server/chatbridge:latest}
     command: kaiheila_bot
     volumes:
       - ./ChatBridge_kaiheila.json:/app/ChatBridge_kaiheila.json
@@ -23,7 +23,17 @@ services:
   satori_bot:
     container_name: chatbridge_satori_bot
     restart: unless-stopped
-    image: fallenbreath/chatbridge:latest
+    image: ${CHATBRIDGE_IMAGE:-ghcr.io/uas-technical-server/chatbridge:latest}
     command: satori_bot
     volumes:
       - ./ChatBridge_satori.json:/app/ChatBridge_satori.json
+
+  onebot11_bot:
+    container_name: chatbridge_onebot11_bot
+    restart: unless-stopped
+    image: ${CHATBRIDGE_IMAGE:-ghcr.io/uas-technical-server/chatbridge:latest}
+    command: onebot11_bot
+    ports:
+      - '127.0.0.1:30002:30002'
+    volumes:
+      - ./ChatBridge_onebot11.json:/app/ChatBridge_onebot11.json

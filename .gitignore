@@ -1,6 +1,12 @@
 /.idea
 /release
 /log
+logs/
+.venv/
+*.egg-info/
+package/
+.pytest_cache/
+.ruff_cache/
 test.py
 *.log
 *.pyc

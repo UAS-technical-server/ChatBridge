@@ -1,5 +1,9 @@
 # ChatBridge
 
+This repository is the UAS technical server modernization fork of
+`TISUnion/ChatBridge`. It retains the upstream protocol for compatibility while
+targeting Python 3.10+, MCDR 2.16.3+ and OneBot v11 as the primary QQ backend.
+
 > Broadcast chat between Minecraft servers or even discord server
 
 See [here](https://github.com/TISUnion/ChatBridge/tree/v1) for chatbridge v1. **NOT compatible with Chatbridge v1**
@@ -90,7 +94,7 @@ See the [./docker](docker) directory in the repository for more details and dock
 
 ## Requirement
 
-Python 3.6+ required
+Python 3.10+ required
 
 Requirements stored in `requirements.txt`, use `pip install -r requirements.txt` to install
 
@@ -218,16 +222,32 @@ Extra configure fields (compared to [CLI client](#cli-client))
     "server_display_name": "TIS"  // The name of the server, used for display in some places
 ```
 
+## Client as an OneBot v11 reverse WebSocket server
+
+```text
+python ChatBridge.pyz onebot11_bot
+```
+
+The modernized fork defaults to OneBot v11 and supports LLBOT connecting to
+ChatBridge through a reverse WebSocket. Install the optional dependency with:
+
+```text
+python -m pip install -e ".[onebot11]"
+```
+
+See [docs/onebot11.md](docs/onebot11.md) for the complete configuration,
+authentication, group allowlist and message behavior.
+
 ## Client as a Satori client
 
 ```
-python ChatBridge.pyz cqhttp_bot
+python ChatBridge.pyz satori_bot
 ```
 
 Extra requirements (also listed in `/chatbridge/impl/satori/requirements.txt`):
 
 ```
-satori-python>=0.11
+satori-python>=1.3.11,<4
 ```
 
 Just like the CoolqHttp client, but it uses satori protocol
@@ -248,7 +268,7 @@ Extra configure fields (compared to [CLI client](#cli-client))
 
 ## Kaiheila bot client
 
-`python ChatBridge.pyz satori_bot`
+`python ChatBridge.pyz kaiheila_bot`
 
 Extra requirements (also listed in `/chatbridge/impl/kaiheila/requirements.txt`):
 
