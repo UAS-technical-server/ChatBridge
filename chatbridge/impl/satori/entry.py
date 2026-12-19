@@ -40,7 +40,7 @@ def _elements_to_text(elements: Iterable[Any]) -> str:
 
 
 class SatoriClient:
-	def __init__(self, config: SatoriConfig):
+	def __init__(self, config: SatoriConfig, logger: ChatBridgeLogger):
 		self.config = config
 		self.app = App(WebsocketsInfo(
 			host=config.ws_address,
@@ -48,7 +48,7 @@ class SatoriClient:
 			path=config.ws_path,
 			token=config.satori_token or None,
 		))
-		self.logger = ChatBridgeLogger('Satori', file_handler=chat_client.logger.file_handler)
+		self.logger = logger
 		self._account: Optional[Account] = None
 		self._loop: Optional[asyncio.AbstractEventLoop] = None
 		self._queue: Optional[asyncio.Queue[Optional[str]]] = None
@@ -215,7 +215,10 @@ def main() -> None:
 	if config.react_channel_id <= 0:
 		raise ValueError('react_channel_id must be a positive channel ID')
 	chat_client = SatoriChatBridgeClient.create(config)
-	satori_client = SatoriClient(config)
+	satori_client = SatoriClient(
+		config,
+		ChatBridgeLogger('Satori', file_handler=chat_client.logger.file_handler),
+	)
 	utils.start_guardian(chat_client)
 	print('Starting Satori bot')
 	try:
