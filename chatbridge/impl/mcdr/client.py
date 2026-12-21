@@ -35,9 +35,13 @@ class ChatBridgeMCDRClient(ChatBridgeClient):
 		self.logger.info('Client stopped')
 
 	def on_chat(self, sender: str, payload: ChatPayload):
+		if not self.config.display_chat:
+			return
 		self.server.say(RText('[{}] {}'.format(sender, payload.formatted_str()), RColor.gray))
 
 	def on_command(self, sender: str, payload: CommandPayload):
+		if not self.config.receive_commands:
+			return
 		is_ask = not payload.responded
 		command = payload.command
 		result: Optional[Serializable] = None

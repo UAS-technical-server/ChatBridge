@@ -126,26 +126,31 @@ def on_load(server: PluginServerInterface, old_module):
 
 
 def on_user_info(server: PluginServerInterface, info: Info):
-	if info.is_from_server:
+	if config is not None and config.send_user_chat and info.is_from_server:
 		send_chat(info.content, author=info.player)
 
 
 def on_player_joined(server: PluginServerInterface, player_name: str, info: Info):
-	send_chat('{} joined {}'.format(player_name, config.name))
+	if config is not None and config.send_player_events:
+		send_chat('{} joined {}'.format(player_name, config.name))
 
 
 def on_player_left(server: PluginServerInterface, player_name: str):
-	send_chat('{} left {}'.format(player_name, config.name))
+	if config is not None and config.send_player_events:
+		send_chat('{} left {}'.format(player_name, config.name))
 
 
 def on_server_startup(server: PluginServerInterface):
-	send_chat('Server has started up')
+	if config is not None and config.send_server_events:
+		send_chat('Server has started up')
 
 
 def on_server_stop(server: PluginServerInterface, return_code: int):
-	send_chat('Server stopped')
+	if config is not None and config.send_server_events:
+		send_chat('Server stopped')
 
 
 @event_listener('more_apis.death_message')
 def on_player_death(server: PluginServerInterface, message: str):
-	send_chat(message)
+	if config is not None and config.send_death_events:
+		send_chat(message)
