@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chatbridge"
-version = "2.10.0"
+version = "2.11.0"
 description = "Broadcast chat between Minecraft servers and chat platforms"
 readme = "README.md"
 requires-python = ">=3.10"

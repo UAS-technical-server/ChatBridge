@@ -9,7 +9,8 @@ class OneBot11Config(ClientConfig):
 	path: str = '/onebot/v11/ws/'
 	access_token: str = ''
 	react_group_ids: List[int] = []
-	forward_all_messages: bool = True
+	mc_to_qq_forward_all: bool = False
+	qq_to_mc_forward_all: bool = False
 	mc_message_prefix: str = '!!mc'
 	qq_message_prefix: str = '!!qq'
 	image_view: bool = False
@@ -18,6 +19,16 @@ class OneBot11Config(ClientConfig):
 	api_timeout: float = 10.0
 	client_to_query_stats: str = ''
 	client_to_query_online: str = ''
+
+	@classmethod
+	def deserialize(cls, data: dict, **kwargs):
+		data = dict(data)
+		# The old single switch controlled both directions and is intentionally not migrated:
+		# upgraded configurations start with the original command-driven behavior.
+		data.pop('forward_all_messages', None)
+		data.setdefault('mc_to_qq_forward_all', False)
+		data.setdefault('qq_to_mc_forward_all', False)
+		return super().deserialize(data, **kwargs)
 
 	def validate(self) -> None:
 		if not 1 <= self.listen_port <= 65535:

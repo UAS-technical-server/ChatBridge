@@ -1,7 +1,7 @@
 {
     "schema_version": 1,
     "id": "chatbridge",
-    "version": "2.10.0",
+    "version": "2.11.0",
     "name": "ChatBridge v2 for MCDR",
     "description": {
 		"en_us": "Broadcast chats between Minecraft servers and more",

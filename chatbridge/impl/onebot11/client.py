@@ -68,7 +68,7 @@ class OneBot11ChatBridgeClient(ChatBridgeClient):
 
 		if is_command:
 			return
-		if self.config.forward_all_messages:
+		if self.config.qq_to_mc_forward_all:
 			payload = text
 		else:
 			prefix = self.config.mc_message_prefix + ' '
@@ -103,7 +103,7 @@ class OneBot11ChatBridgeClient(ChatBridgeClient):
 		self.send_command(self.config.client_to_query_stats, text, {'group_id': group_id})
 
 	def on_chat(self, sender: str, payload: ChatPayload) -> None:
-		if self.config.forward_all_messages:
+		if self.config.mc_to_qq_forward_all:
 			message = payload.message
 		else:
 			prefix = self.config.qq_message_prefix + ' '
@@ -112,7 +112,7 @@ class OneBot11ChatBridgeClient(ChatBridgeClient):
 			message = payload.message[len(prefix):].strip()
 		if not message:
 			return
-		rendered = payload.formatted_str() if payload.author else message
+		rendered = '<{}> {}'.format(payload.author, message) if payload.author else message
 		text = '[{}] {}'.format(sender, rendered)
 		for group_id in self.config.react_group_ids:
 			try:

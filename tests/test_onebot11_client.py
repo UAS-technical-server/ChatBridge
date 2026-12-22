@@ -30,12 +30,13 @@ class RecordingClient(OneBot11ChatBridgeClient):
 		return True
 
 
-def make_client(forward_all=True):
+def make_client(mc_to_qq=True, qq_to_mc=True):
 	config = OneBot11Config.get_default()
 	config.name = 'onebot-test'
 	config.password = 'test'
 	config.react_group_ids = [123]
-	config.forward_all_messages = forward_all
+	config.mc_to_qq_forward_all = mc_to_qq
+	config.qq_to_mc_forward_all = qq_to_mc
 	config.client_to_query_online = 'survival'
 	config.client_to_query_stats = 'stats'
 	server = FakeServer()
@@ -70,11 +71,38 @@ def test_self_and_duplicate_messages_are_ignored():
 	assert client.broadcasts == [('Alice', 'once')]
 
 
-def test_legacy_prefix_mode_requires_prefix():
-	client, _ = make_client(forward_all=False)
+def test_qq_to_mc_command_mode_requires_prefix():
+	client, _ = make_client(mc_to_qq=False, qq_to_mc=False)
 	client.process_event(group_message('ignored'))
 	client.process_event(group_message('!!mc accepted', message_id=2))
 	assert client.broadcasts == [('Alice', 'accepted')]
+
+
+def test_direction_modes_are_independent():
+	client, server = make_client(mc_to_qq=True, qq_to_mc=False)
+	client.process_event(group_message('not forwarded'))
+	client.on_chat('gtnh-main', ChatPayload(author='Steve', message='active MC chat'))
+	assert client.broadcasts == []
+	assert server.messages == [(123, '[gtnh-main] <Steve> active MC chat')]
+
+	client, server = make_client(mc_to_qq=False, qq_to_mc=True)
+	client.process_event(group_message('active QQ chat'))
+	client.on_chat('gtnh-main', ChatPayload(author='Steve', message='not forwarded'))
+	client.on_chat('gtnh-main', ChatPayload(author='Steve', message='!!qq passive MC chat'))
+	assert client.broadcasts == [('Alice', 'active QQ chat')]
+	assert server.messages == [(123, '[gtnh-main] <Steve> passive MC chat')]
+
+
+def test_command_prefixes_are_configurable():
+	client, server = make_client(mc_to_qq=False, qq_to_mc=False)
+	client.config.mc_message_prefix = '!!gb'
+	client.config.qq_message_prefix = '!!mcc'
+	client.process_event(group_message('!!mc old prefix'))
+	client.process_event(group_message('!!gb new prefix', message_id=2))
+	client.on_chat('gtnh-main', ChatPayload(author='', message='!!qq old prefix'))
+	client.on_chat('gtnh-main', ChatPayload(author='', message='!!mcc new prefix'))
+	assert client.broadcasts == [('Alice', 'new prefix')]
+	assert server.messages == [(123, '[gtnh-main] new prefix')]
 
 
 def test_commands_are_not_broadcast_and_online_query_is_sent():
@@ -92,3 +120,10 @@ def test_minecraft_chat_is_sent_to_each_group():
 		(123, '[gtnh-main] <Steve> hello'),
 		(456, '[gtnh-main] <Steve> hello'),
 	]
+
+
+def test_passive_minecraft_chat_strips_command_from_author_line():
+	client, server = make_client(mc_to_qq=False, qq_to_mc=False)
+	client.on_chat('gtnh-main', ChatPayload(author='Steve', message='ignored'))
+	client.on_chat('gtnh-main', ChatPayload(author='Steve', message='!!qq hello QQ'))
+	assert server.messages == [(123, '[gtnh-main] <Steve> hello QQ')]
